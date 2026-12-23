@@ -1,0 +1,195 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function admin() {
+      return verified() && (
+        request.auth.token.email == 'adminmyweeklymeals@gmail.com'
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    function groupPath(groupId) { return /databases/$(database)/documents/groups/$(groupId); }
+    function groupMember(groupId) {
+      return verified() && exists(groupPath(groupId))
+        && get(groupPath(groupId)).data.memberUids is list
+        && get(groupPath(groupId)).data.memberUids.hasAny([request.auth.uid]);
+    }
+    function str(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function noLegacyNutritionOnCreate(d) {
+      return !('proteins' in d) && !('carbohydrates' in d) && !('fats' in d)
+        && !('nutrition' in d) && !('nutritionalValues' in d) && !('isShared' in d);
+    }
+    function noLegacyNutritionChanges() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['proteins','carbohydrates','fats','nutrition','nutritionalValues','isShared']);
+    }
+
+    // users/{uid}: profile owners cannot change their own role; admins may manage profiles via the catch-all rule below.
+    match /users/{uid} {
+      function incoming() { return request.resource.data; }
+      allow read: if owns(uid) || admin();
+      allow create: if owns(uid)
+        && incoming().keys().hasOnly(['uid','email','displayName','photoURL','provider','emailVerified','role','profileCompleted','createdAt','updatedAt'])
+        && incoming().uid == uid
+        && incoming().email == request.auth.token.email
+        && incoming().role == 'user'
+        && incoming().provider in ['google','password']
+        && incoming().profileCompleted is bool
+        && incoming().emailVerified == request.auth.token.email_verified
+        && incoming().displayName is string && incoming().displayName.size() <= 80;
+      allow update: if owns(uid)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['displayName','photoURL','updatedAt','profileCompleted','uid','provider','emailVerified'])
+        && incoming().get('displayName', '') is string && incoming().get('displayName', '').size() <= 80
+        && (incoming().get('photoURL', null) == null || (incoming().photoURL is string && incoming().photoURL.size() <= 1000 && incoming().photoURL.matches('^https://.*')))
+        && incoming().get('uid', uid) == uid
+        && incoming().get('provider', 'password') in ['google','password']
+        && incoming().get('emailVerified', false) in [resource.data.get('emailVerified', false), request.auth.token.email_verified]
+        && !(resource.data.get('profileCompleted', true) == true && incoming().get('profileCompleted', true) == false);
+      allow delete: if owns(uid);
+    }
+
+    match /userDirectory/{uid} {
+      allow read: if verified();
+      allow create, update: if owns(uid) && verified()
+        && request.resource.data.keys().hasOnly(['uid','displayName','email','photoURL','searchName','searchEmail','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 80
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.searchName is string && request.resource.data.searchName.size() <= 80
+        && request.resource.data.searchEmail is string && request.resource.data.searchEmail.size() <= 254
+        && (request.resource.data.photoURL == null || request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 1000);
+      allow delete: if owns(uid);
+    }
+
+    match /groupMemberships/{uid} {
+      allow read: if owns(uid);
+      allow create, update, delete: if false;
+    }
+
+    match /groupInvitations/{invitationId} {
+      allow get, list: if verified() && resource.data.recipientUid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /groups/{groupId} {
+      allow read: if groupMember(groupId);
+      allow create, update, delete: if false;
+
+      match /preferences/{uid} {
+        allow read: if groupMember(groupId);
+        allow create, update, delete: if false;
+      }
+
+      match /plannings/{id} {
+        allow read, delete: if groupMember(groupId);
+        allow create, update: if false;
+      }
+    }
+
+    // meals: name + category required (FR-002)
+    match /meals/{id} {
+      function validMeal(d) {
+        return d.userId == request.auth.uid && str(d.name, 100) && d.category in ['starter','main','dessert','entree','plat']
+          && (!('description' in d) || d.description is string && d.description.size() <= 1000)
+          && (!('calories' in d) || d.calories == null || (d.calories is number && d.calories >= 0 && d.calories <= 100000))
+          && (!('proteinGrams' in d) || d.proteinGrams == null || (d.proteinGrams is number && d.proteinGrams >= 0 && d.proteinGrams <= 100000))
+          && (!('carbohydratesGrams' in d) || d.carbohydratesGrams == null || (d.carbohydratesGrams is number && d.carbohydratesGrams >= 0 && d.carbohydratesGrams <= 100000))
+          && (!('fatsGrams' in d) || d.fatsGrams == null || (d.fatsGrams is number && d.fatsGrams >= 0 && d.fatsGrams <= 100000))
+          && (!('tagIds' in d) || (d.tagIds is list && d.tagIds.size() <= 30))
+          && (!('allergenIds' in d) || (d.allergenIds is list && d.allergenIds.size() <= 50))
+          && (!('ingredientDetails' in d) || (d.ingredientDetails is list && d.ingredientDetails.size() <= 80));
+      }
+      allow read: if verified() && (resource.data.userId == request.auth.uid
+        || resource.data.get('isShared', false) == true
+        || ('groupId' in resource.data && groupMember(resource.data.groupId))
+        || admin());
+      allow delete: if verified() && resource.data.userId == request.auth.uid;
+      allow create: if admin() || (verified() && validMeal(request.resource.data)
+        && (!('groupId' in request.resource.data) || groupMember(request.resource.data.groupId))
+        && noLegacyNutritionOnCreate(request.resource.data));
+      allow update: if admin() || (verified() && resource.data.userId == request.auth.uid
+        && validMeal(request.resource.data)
+        && (!('groupId' in request.resource.data) || groupMember(request.resource.data.groupId))
+        && noLegacyNutritionChanges());
+    }
+
+    // plannings: a meal placed on a day and slot; the history is the list of plannings
+    match /plannings/{id} {
+      function validPlanning(d) {
+        return d.userId == request.auth.uid && str(d.mealId, 100) && d.slot in ['dejeuner','diner']
+          && d.category in ['starter','main','dessert','entree','plat'] && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      }
+      function hasNoGroupMembership() {
+        return !exists(/databases/$(database)/documents/groupMemberships/$(request.auth.uid));
+      }
+      allow read, delete: if verified() && resource.data.userId == request.auth.uid;
+      allow create: if verified() && hasNoGroupMembership() && validPlanning(request.resource.data);
+      allow update: if verified() && hasNoGroupMembership() && resource.data.userId == request.auth.uid && validPlanning(request.resource.data);
+    }
+
+    // reviews: rating 1..5 and optional comment (FR-011, FR-012)
+    match /reviews/{id} {
+      function validReview(d) {
+        return d.userId == request.auth.uid && str(d.mealId, 100) && d.rating is int && d.rating >= 1 && d.rating <= 5
+          && (!('comment' in d) || d.comment is string && d.comment.size() <= 500);
+      }
+
+      allow read: if verified() && (resource.data.userId == request.auth.uid || admin());
+      allow delete: if verified() && resource.data.userId == request.auth.uid;
+      allow create: if verified() && validReview(request.resource.data);
+      allow update: if verified() && resource.data.userId == request.auth.uid && validReview(request.resource.data);
+    }
+
+    match /calendarShares/{token} {
+      allow get: if resource.data.public == true;
+      allow list: if false;
+      allow create: if verified()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.public == true
+        && request.resource.data.weekStart is string
+        && request.resource.data.days is list
+        && request.resource.data.days.size() == 7;
+      allow update, delete: if verified() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /activityLogs/{id} {
+      function validActivity(d) {
+        return signedIn()
+          && d.keys().hasOnly(['actorUid','actorName','actorEmail','action','item','targetUid','createdAt'])
+          && d.actorUid == request.auth.uid
+          && d.actorEmail == request.auth.token.email
+          && str(d.actorName, 80)
+          && d.action in [
+            'meal_add','meal_edit','meal_delete','plan_add','plan_remove','calendar_share',
+            'review_add','review_edit','account_signup','account_login','account_logout',
+            'account_password_change','account_verified','account_delete','admin_create',
+            'admin_update','admin_delete','role_change','user_delete','legacy_cleanup'
+          ]
+          && str(d.item, 180)
+          && (!('targetUid' in d) || str(d.targetUid, 128))
+          && d.createdAt == request.time;
+      }
+
+      allow read: if admin();
+      allow create: if validActivity(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Reference lists created by the admin (categories, ingredients, tags, allergens):
+    // every verified user can read them (to tag meals / flag allergens), only the admin can write (catch-all below).
+    match /categories/{id} { allow read: if verified(); }
+    match /ingredients/{id} {
+      allow read: if verified();
+      allow write: if admin();
+    }
+    match /tags/{id} { allow read: if verified(); }
+    match /allergens/{id} { allow read: if verified(); }
+
+    match /{document=**} {
+      allow read, write: if admin();
+    }
+  }
+}

@@ -1,0 +1,201 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-h) + 16px); }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  font-family: var(--font-ui); font-size: 16px; line-height: 1.55;
+  color: var(--c-ink); background: var(--c-bg);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; line-height: 1.12; }
+
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition-property: background-color, border-color, color, box-shadow, fill, stroke !important;
+  transition-duration: 420ms !important;
+  transition-timing-function: var(--ease) !important;
+}
+
+:root[data-theme="dark"] body {
+  background: var(--c-bg);
+}
+
+.page { flex: 1; display: flex; flex-direction: column; min-width: 0; animation: page-in 0.28s var(--ease) backwards; }
+.page > main { flex: 1; min-width: 0; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+.container { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+:root[data-theme="dark"] .footer { background: #0d1626; }
+:root[data-theme="dark"] .btn--secondary:hover:not(:disabled) { background: #253143; }
+:root[data-theme="dark"] .tabs { background: #242f3f; }
+:root[data-theme="dark"] .profile-photo-field,
+:root[data-theme="dark"] .account-actions,
+:root[data-theme="dark"] .status__detail { background: #202b3b; }
+:root[data-theme="dark"] .meals { background: linear-gradient(180deg, #151e2c 0%, #111827 76%, #171c29 100%); }
+:root[data-theme="dark"] .meals__filters,
+:root[data-theme="dark"] .meal-editor__close:hover { background: #202b3b; }
+:root[data-theme="dark"] .meal-editor__header,
+:root[data-theme="dark"] .meal-ingredient,
+:root[data-theme="dark"] .meal-editor__close:hover { border-color: var(--c-line); }
+:root[data-theme="dark"] .meal-field input,
+:root[data-theme="dark"] .meal-field select,
+:root[data-theme="dark"] .meal-field textarea,
+:root[data-theme="dark"] .meal-ingredient input { background: #111927; border-color: var(--c-line-strong); color: var(--c-ink); }
+:root[data-theme="dark"] .meal-field > span { color: var(--c-ink-2); }
+:root[data-theme="dark"] .meal-image-upload { background: #211d18; border-color: #70502f; }
+:root[data-theme="dark"] .meal-image-upload:hover { background: #2a221a; }
+:root[data-theme="dark"] .meal-row__details h2,
+:root[data-theme="dark"] .meal-row__category { color: var(--c-ink); }
+:root[data-theme="dark"] .cal-viewtoggle,
+:root[data-theme="dark"] .cal-daycol__count,
+:root[data-theme="dark"] .cal-meal__media,
+:root[data-theme="dark"] .cal-meal__chip,
+:root[data-theme="dark"] .cal-shared__slot article { background: #232d3d; }
+:root[data-theme="dark"] .cal-meal__badge { background: rgba(25, 34, 49, 0.92); color: var(--c-ink); }
+:root[data-theme="dark"] .cal-share input,
+:root[data-theme="dark"] .cal-weeknav,
+:root[data-theme="dark"] .cal-today,
+:root[data-theme="dark"] .cal-picker__cats button,
+:root[data-theme="dark"] .cal-multi__slot,
+:root[data-theme="dark"] .cal-multi__day { background: var(--c-surface); }
+:root[data-theme="dark"] .admin { background: #111827; }
+:root[data-theme="dark"] .ad-page__head .ad-welcome,
+:root[data-theme="dark"] .ad-sysstatus { background: linear-gradient(120deg, #0d1626, #1d3152); }
+:root[data-theme="dark"] .ad-table th,
+:root[data-theme="dark"] .ad-tabs button,
+:root[data-theme="dark"] .ad-tabs-row button,
+:root[data-theme="dark"] .ad-review,
+:root[data-theme="dark"] .ad-cat,
+:root[data-theme="dark"] .ad-catlist li { background: #202b3b; }
+:root[data-theme="dark"] .ad-info--orange { background: #38291c; color: #ffad5e; }
+:root[data-theme="dark"] .ad-info--blue { background: #1a2d43; color: #a8c8ea; }
+:root[data-theme="dark"] .ad-info--green { background: #173729; color: #77c99a; }
+
+/* Dark-mode overrides for surfaces and text that were intentionally fixed in light theme. */
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea { color-scheme: dark; }
+:root[data-theme="dark"] select option { background: var(--c-surface); color: var(--c-ink); }
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color: #9aa7bb; }
+
+:root[data-theme="dark"] .ph__banner { background: linear-gradient(120deg, #38291c, #202b3b 55%, #30261e); }
+:root[data-theme="dark"] .ph__chip,
+:root[data-theme="dark"] .ph__meter,
+:root[data-theme="dark"] .pf-summary,
+:root[data-theme="dark"] .pa-tile,
+:root[data-theme="dark"] .pa-recent li,
+:root[data-theme="dark"] .meal-review,
+:root[data-theme="dark"] .lib-card__chip,
+:root[data-theme="dark"] .meal-pick__chip,
+:root[data-theme="dark"] .meal-pick__option,
+:root[data-theme="dark"] .meal-ingredient__remove { background: #202b3b; }
+:root[data-theme="dark"] .ph__chip { color: var(--c-ink-2); }
+:root[data-theme="dark"] .ph__meter { background: #2c3849; }
+:root[data-theme="dark"] .pa-tile,
+:root[data-theme="dark"] .pa-recent li,
+:root[data-theme="dark"] .meal-review { border-color: var(--c-line); }
+:root[data-theme="dark"] .account-actions--danger { border-color: #66383a; background: #342225; }
+:root[data-theme="dark"] .meal-review__comment textarea,
+:root[data-theme="dark"] .meal-pick__option,
+:root[data-theme="dark"] .meal-pick__chip,
+:root[data-theme="dark"] .meal-ingredient__remove { color: var(--c-ink); }
+:root[data-theme="dark"] .meal-pick__label { color: var(--c-ink-2); }
+:root[data-theme="dark"] .meal-pick--allergens,
+:root[data-theme="dark"] .ad-ingredient-allergens { border-color: #66383a; background: #342225; }
+:root[data-theme="dark"] .meal-pick--allergens .meal-pick__label,
+:root[data-theme="dark"] .ad-ingredient-allergens > span { color: #ffaaa3; }
+:root[data-theme="dark"] .meal-pick__option.is-on,
+:root[data-theme="dark"] .meal-pick__chip.is-on { border-color: #b8661f; background: #38291c; color: #ffad5e; }
+:root[data-theme="dark"] .meal-pick__option--allergen,
+:root[data-theme="dark"] .meal-pick__chip--allergen { border-color: #66383a; background: #342225; color: #ffaaa3; }
+
+:root[data-theme="dark"] .meals__intro,
+:root[data-theme="dark"] .meal-row__category,
+:root[data-theme="dark"] .meals__filters > label { color: var(--c-ink-2); }
+:root[data-theme="dark"] .meals__filters select,
+:root[data-theme="dark"] .meals__filter-search,
+:root[data-theme="dark"] .meals__filter-search input,
+:root[data-theme="dark"] .meal-row__actions .meal-action--edit,
+:root[data-theme="dark"] .meal-editor__footer,
+:root[data-theme="dark"] .meal-ingredient__control input,
+:root[data-theme="dark"] .meal-ingredient__control select,
+:root[data-theme="dark"] .meal-ingredient__control select:disabled,
+:root[data-theme="dark"] .meal-ingredient__remove { background: #111927; color: var(--c-ink); }
+:root[data-theme="dark"] .meals__filters,
+:root[data-theme="dark"] .meals .empty { background: rgba(25, 34, 49, 0.96); border-color: var(--c-line); }
+:root[data-theme="dark"] .meal-editor__header,
+:root[data-theme="dark"] .meal-editor__footer { border-color: var(--c-line); }
+:root[data-theme="dark"] .meal-editor__close { color: var(--c-muted); }
+:root[data-theme="dark"] .meal-editor__close:hover { background: #202b3b; }
+:root[data-theme="dark"] .meal-form__section-title,
+:root[data-theme="dark"] .meal-pick__empty,
+:root[data-theme="dark"] .meal-image-upload__prompt span { color: var(--c-muted); }
+:root[data-theme="dark"] .meal-ingredient { background: #202b3b; border-color: var(--c-line); }
+:root[data-theme="dark"] .meal-ingredient__control input,
+:root[data-theme="dark"] .meal-ingredient__control select { border-color: var(--c-line-strong); }
+:root[data-theme="dark"] .meal-ingredient__control select:disabled { background: #202b3b; color: var(--c-muted); }
+:root[data-theme="dark"] .upload-progress { background: #2c3849; }
+
+:root[data-theme="dark"] .cal-viewtoggle,
+:root[data-theme="dark"] .cal-daycol__count,
+:root[data-theme="dark"] .cal-share input,
+:root[data-theme="dark"] .cal-slotmeal__thumb,
+:root[data-theme="dark"] .cal-slotmeal__remove,
+:root[data-theme="dark"] .cal-addtile__plus,
+:root[data-theme="dark"] .cal-picker__item,
+:root[data-theme="dark"] .cal-multi__slot,
+:root[data-theme="dark"] .cal-multi__day,
+:root[data-theme="dark"] .cal-picker__cats button { background: #202b3b; color: var(--c-ink-2); }
+:root[data-theme="dark"] .cal-slotgroup__status.is-empty { color: var(--c-muted); }
+:root[data-theme="dark"] .cal-slotmeal--dessert { background: #34283f; border-color: #5d496d; color: #d7b1ef; }
+:root[data-theme="dark"] .cal-meal__chip,
+:root[data-theme="dark"] .lib-card__chip { background: #202b3b; color: var(--c-ink-2); }
+
+:root[data-theme="dark"] .ad-crash__panel pre,
+:root[data-theme="dark"] .ad-side,
+:root[data-theme="dark"] .ad-topbar,
+:root[data-theme="dark"] .ad-panel,
+:root[data-theme="dark"] .ad-tile,
+:root[data-theme="dark"] .ad-stat,
+:root[data-theme="dark"] .ad-table th,
+:root[data-theme="dark"] .ad-tablewrap,
+:root[data-theme="dark"] .ad-tabs button,
+:root[data-theme="dark"] .ad-tabs-row button,
+:root[data-theme="dark"] .ad-check,
+:root[data-theme="dark"] .ad-quicklinks button,
+:root[data-theme="dark"] .ad-reference-group,
+:root[data-theme="dark"] .ad-chip { background: var(--c-surface); }
+:root[data-theme="dark"] .ad-tabs button.is-on,
+:root[data-theme="dark"] .ad-tabs-row button.is-on,
+:root[data-theme="dark"] .ad-pager button.is-on { background: #24406e; color: #fff; border-color: #24406e; }
+:root[data-theme="dark"] .ad-avatar { background: #24406e; color: #fff; }
+:root[data-theme="dark"] .ad-table th { background: #202b3b; }
+:root[data-theme="dark"] .ad-review-user select,
+:root[data-theme="dark"] .ad-filters select,
+:root[data-theme="dark"] .ad-label input,
+:root[data-theme="dark"] .ad-label select,
+:root[data-theme="dark"] .ad-label textarea,
+:root[data-theme="dark"] .ad-entity-filter select,
+:root[data-theme="dark"] .ad-ingredient-row input,
+:root[data-theme="dark"] .ad-ingredient-row select,
+:root[data-theme="dark"] .ad-inline-option input,
+:root[data-theme="dark"] .ad-check { background: #111927; color: var(--c-ink); }
+:root[data-theme="dark"] .ad-chip { background: #202b3b; color: var(--c-ink-2); }
+:root[data-theme="dark"] .ad-chip--warn { background: #38291c; color: #ffad5e; }
+:root[data-theme="dark"] .ad-tile--purple .ad-tile__icon { background: #34283f; color: #d7b1ef; }
+:root[data-theme="dark"] .ad-tile--blue .ad-tile__icon,
+:root[data-theme="dark"] .ad-stat__icon { background: #1a2d43; color: #a8c8ea; }

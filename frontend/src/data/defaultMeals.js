@@ -1,0 +1,140 @@
+// Default Meals Library (SCRUM-22): a pre-populated list of popular meals offered to new users,
+// with a focus on Algerian cuisine plus international favorites.
+// Three meals reuse the app's own bundled images; the others use free-to-use Unsplash photos and
+// fall back to an emoji tile if the image cannot be loaded. Fields match the Firestore "meals"
+// structure so a selected meal can be copied into the user's personal list as-is.
+
+import harvestBowl from "../assets/harvest-bowl.png";
+import heroPlate from "../assets/hero-plate.png";
+import dessertImage from "../assets/dessert-image.png";
+
+const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=480&q=60`;
+
+export const DEFAULT_MEALS = [
+  {
+    id: "chorba-frik",
+    name: "Chorba Frik",
+    category: "starter",
+    emoji: "🍲",
+    imageUrl: unsplash("photo-1547592166-23ac45744acd"),
+    description: "Algeria's favorite soup: crushed freekeh (frik), tomato, lamb and coriander, gently spiced.",
+    ingredients: ["Frik (cracked wheat)", "Lamb", "Tomatoes", "Onion", "Coriander", "Cumin"],
+  },
+  {
+    id: "bourek-viande",
+    name: "Bourek à la Viande",
+    category: "starter",
+    emoji: "🥟",
+    imageUrl: unsplash("photo-1601050690597-df0568f70950"),
+    description: "Crisp brick-pastry rolls stuffed with minced beef, onion and parsley — the Ramadan table classic.",
+    ingredients: ["Brick pastry (dioul)", "Minced beef", "Onion", "Parsley", "Egg"],
+  },
+  {
+    id: "mhajeb",
+    name: "Mhajeb",
+    category: "starter",
+    emoji: "🫓",
+    imageUrl:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLf3qO7_pTwQEAUoxLkUFR4sp7QYoea5ydi0BJWZCMuQ&s=10",
+    description: "Sealed semolina crepes filled with a spicy tomato and onion confit, pan-cooked until golden.",
+    ingredients: ["Semolina", "Tomatoes", "Onion", "Garlic", "Paprika", "Olive oil"],
+  },
+  {
+    id: "greek-salad",
+    name: "Greek Salad",
+    category: "starter",
+    emoji: "🥗",
+    imageUrl: unsplash("photo-1546069901-ba9599a7e63c"),
+    description: "Crisp cucumbers, tomatoes, olives and feta tossed with olive oil and oregano.",
+    ingredients: ["Cucumber", "Tomatoes", "Feta", "Olives", "Red onion", "Oregano"],
+  },
+  {
+    id: "chicken-pasta-salad",
+    name: "Chicken Pasta Salad",
+    category: "main",
+    emoji: "🍝",
+    imageUrl: heroPlate,
+    description: "A hearty pasta salad with grilled chicken, cherry tomatoes and a light vinaigrette.",
+    ingredients: ["Pasta", "Chicken breast", "Cherry tomatoes", "Olives", "Olive oil"],
+  },
+  {
+    id: "harvest-bowl",
+    name: "Mediterranean Harvest Bowl",
+    category: "main",
+    emoji: "🥙",
+    imageUrl: harvestBowl,
+    description: "Roasted vegetables, grains and chickpeas layered in a bowl with a lemon-tahini drizzle.",
+    ingredients: ["Quinoa", "Chickpeas", "Roasted peppers", "Zucchini", "Tahini", "Lemon"],
+  },
+  {
+    id: "spaghetti-bolognese",
+    name: "Spaghetti Bolognese",
+    category: "main",
+    emoji: "🍝",
+    imageUrl: unsplash("photo-1551183053-bf91a1d81141"),
+    description: "Classic Italian pasta tossed in rich tomato sauce, garlic and fresh basil.",
+    ingredients: ["Spaghetti", "Ground beef", "Tomato sauce", "Garlic", "Basil"],
+  },
+  {
+    id: "margherita-pizza",
+    name: "Margherita Pizza",
+    category: "main",
+    emoji: "🍕",
+    imageUrl: unsplash("photo-1513104890138-7c749659a591"),
+    description: "Thin-crust pizza topped with tomato sauce, mozzarella and fresh basil leaves.",
+    ingredients: ["Pizza dough", "Tomato sauce", "Mozzarella", "Basil", "Olive oil"],
+  },
+  {
+    id: "rechta",
+    name: "Rechta d'Alger",
+    category: "main",
+    emoji: "🍜",
+    imageUrl: unsplash("photo-1569718212165-3a8278d5f624"),
+    description: "Fresh hand-cut noodles served in a fragrant white broth with chicken, turnips and chickpeas.",
+    ingredients: ["Fresh noodles (rechta)", "Chicken", "Turnips", "Chickpeas", "Cinnamon", "Nutmeg"],
+  },
+  {
+    id: "vegetable-curry",
+    name: "Vegetable Curry",
+    category: "main",
+    emoji: "🍛",
+    imageUrl: unsplash("photo-1565557623262-b51c2513a641"),
+    description: "A creamy coconut curry packed with seasonal vegetables and served with rice.",
+    ingredients: ["Coconut milk", "Potatoes", "Carrots", "Peas", "Curry paste", "Rice"],
+  },
+  {
+    id: "couscous",
+    name: "Couscous ",
+    category: "main",
+    emoji: "🥘",
+    imageUrl: unsplash("photo-1504674900247-0877df9cc836"),
+    description: "Algeria's national dish: fluffy semolina crowned with seven vegetables, chickpeas and tender lamb.",
+    ingredients: ["Couscous", "Lamb", "Turnip", "Carrots", "Zucchini", "Pumpkin", "Chickpeas"],
+  },
+  {
+    id: "mille-feuille",
+    name: "Berry Mille-Feuille",
+    category: "dessert",
+    emoji: "🍰",
+    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbmpRv8UAa3qZKy7r4WO4LfHxyq3G1QKiVqjGMjsNl3w&s=10",
+    description: "Layers of puff pastry and vanilla cream crowned with fresh raspberries.",
+    ingredients: ["Puff pastry", "Vanilla cream", "Raspberries", "Icing sugar"],
+  },
+  {
+    id: "lava-cake",
+    name: "Chocolate Lava Cake",
+    category: "dessert",
+    emoji: "🍫",
+    imageUrl:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnlP3-qC9wzYj0dHIwseFKX2-UhPC6lgzqMjXoT65YXA&s=10",
+    description: "A warm chocolate cake with a molten center, served with a scoop of ice cream.",
+    ingredients: ["Dark chocolate", "Butter", "Eggs", "Flour", "Ice cream"],
+  },
+  {
+    id: "kalb-el-louz",
+    name: "Kalb el Louz",
+    category: "dessert",
+    emoji: "🍮",
+    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtJzqUvVp7YkjuAf7wRT2AbXyfzDxm-h56k3ueylgnyg&s=10",
+    description: "The iconic Algerian sweet: rose-scented semolina cake soaked in orange-blossom syrup.",
+    ingredients: ["Semolina", "Almonds", "Orange blossom water", "Sugar", "Butter"],
+  },
+];

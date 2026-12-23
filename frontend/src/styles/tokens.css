@@ -1,0 +1,59 @@
+/* Design tokens: the only place where colors, type, spacing and radii are defined. */
+:root {
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+
+  --c-bg: #faf7f1;
+  --c-surface: #ffffff;
+  --c-ink: #1b2740;
+  --c-ink-2: #46506a;
+  --c-muted: #6a7385;
+  --c-line: #e7e0d3;
+  --c-line-strong: #cfc5b3;
+  --c-brand: #d46300;
+  --c-brand-hover: #b95600;
+  --c-brand-text: #a84f00;       /* orange used for text on light backgrounds (AA contrast) */
+  --c-brand-soft: #fcefdf;
+  --c-navy: #13233f;
+  --c-ok: #1d7342;     --c-ok-bg: #e9f5ee;
+  --c-warn: #92600a;   --c-warn-bg: #fdf2d9;
+  --c-info: #1d4ed8;   --c-info-bg: #e5edfc;
+  --c-err: #b3261e;    --c-err-bg: #fceceb;
+  --c-focus: rgba(212, 99, 0, 0.32);
+
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --shadow-1: 0 1px 2px rgba(19, 35, 63, 0.06);
+  --shadow-2: 0 8px 24px rgba(19, 35, 63, 0.1);
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
+  --nav-h: 64px;
+  --container: 1120px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+:root[data-theme="dark"] {
+  --c-bg: #111827;
+  --c-surface: #192231;
+  --c-ink: #edf3ff;
+  --c-ink-2: #c1cad9;
+  --c-muted: #98a5b8;
+  --c-line: #2c3849;
+  --c-line-strong: #3b4960;
+  --c-brand: #f58a24;
+  --c-brand-hover: #ff9d43;
+  --c-brand-text: #ffad5e;
+  --c-brand-soft: #38291c;
+  --c-navy: #edf3ff;
+  --c-ok: #77c99a;
+  --c-ok-bg: #173729;
+  --c-warn: #f5c66b;   --c-warn-bg: #3a2f17;
+  --c-info: #8fb5ff;   --c-info-bg: #1d2b4d;
+  --c-err: #ff8178;
+  --c-err-bg: #402426;
+  --c-focus: rgba(245, 138, 36, 0.38);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.38);
+}
